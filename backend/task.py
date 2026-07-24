@@ -1,8 +1,11 @@
 class Task:
-    def __init__(self, name, base_score):
+    def __init__(self, task_id, name, base_score, interval, task_type):
+        self.id = task_id
         self.name = name
         self.base_score = base_score
-        self.is_completed = False
+        self.interval = interval
+        self.task_type = task_type
+
 
     def mark_as_done(self):
         self.is_completed = True
