@@ -20,10 +20,6 @@ class Dashboard(ft.Column):
             min=1, max=5, divisions=4, value=3, label="{value}",
             width=300, on_change=self.stress_changed
         )
-        self.expected_win_display = ft.Text("", size=14, italic=True)
-        self.form_display = ft.Text("", size=14, weight=ft.FontWeight.W_500)
-        self.clutch_display = ft.Text("", size=14)
-        self.consistency_display = ft.Text("", size=14)
 
         self.weekly_display = ft.Text("Woche: 0:0", size=16, weight=ft.FontWeight.W_500)
         self.monthly_display = ft.Text("Monat: 0:0", size=16, weight=ft.FontWeight.W_500)
@@ -98,10 +94,6 @@ class Dashboard(ft.Column):
             ft.Divider(height=10, thickness=1),
             self.stress_label,
             self.stress_slider,
-            self.expected_win_display,
-            self.form_display,
-            self.clutch_display,
-            self.consistency_display,
             self.longterm_scoreboard,
             ft.Divider(height=20, thickness=2),
             ft.Text("Neue Aufgabe ins Roster aufnehmen", size=20, weight=ft.FontWeight.BOLD),
@@ -134,63 +126,12 @@ class Dashboard(ft.Column):
             self.streak_display.value = "Noch kein Streak – heute ist ein guter Tag dafür!"
             self.streak_display.color = None
 
-        self.update_expected_and_form()
         self.update()
-
-    def update_expected_and_form(self):
-        """Aktualisiert die xH-Anzeige (für heute) und das Form-Barometer (letzte 14 Tage)."""
-        heute_str = datetime.date.today().strftime("%Y-%m-%d")
-        xh = self.db.get_expected_win_probability(heute_str)
-        self.expected_win_display.value = f"Erwartete Siegwahrscheinlichkeit heute (xH): {xh * 100:.0f}%"
-
-        summe, n = self.db.get_form_barometer(14)
-        if n == 0:
-            self.form_display.value = "Form-Barometer: noch keine Daten"
-            self.form_display.color = None
-        else:
-            avg = summe / n
-            self.form_display.value = f"Form-Barometer: {summe:+.1f} über {n} Tage (Ø {avg:+.2f}/Tag)"
-            if summe > 0.5:
-                self.form_display.color = "green"
-            elif summe < -0.5:
-                self.form_display.color = "red"
-            else:
-                self.form_display.color = None
-
-        self.update_advanced_stats()
-
-    def update_advanced_stats(self):
-        """Aktualisiert Clutch-Faktor und Konsistenz-Score (letzte 30 Tage)."""
-        stats = self.db.get_clutch_stats(fenster=30)
-        gesamt_siege = stats["knappe_siege"] + stats["deutliche_siege"]
-        if gesamt_siege == 0:
-            self.clutch_display.value = "Clutch-Faktor: noch keine Siege in den letzten 30 Tagen"
-        else:
-            quote = stats["knappe_siege"] / gesamt_siege * 100
-            self.clutch_display.value = (
-                f"Clutch-Faktor: {stats['knappe_siege']}/{gesamt_siege} Siege knapp ({quote:.0f}%) — "
-                f"{stats['deutliche_siege']} davon deutlich"
-            )
-
-        std, cv, n = self.db.get_score_consistency(fenster=30)
-        if std is None:
-            self.consistency_display.value = "Konsistenz-Score: noch zu wenig Daten (min. 3 Tage)"
-        else:
-            if cv < 0.25:
-                label = "sehr konstant – klassischer Grinder"
-            elif cv < 0.5:
-                label = "moderat schwankend"
-            else:
-                label = "Boom-or-Bust"
-            self.consistency_display.value = (
-                f"Konsistenz-Score: {label} (Variationskoeffizient {cv:.2f}, σ={std:.1f} über {n} Tage)"
-            )
 
     def stress_changed(self, e):
         """Wird ausgelöst, wenn der Stress-Regler für heute verschoben wird."""
         heute_str = datetime.date.today().strftime("%Y-%m-%d")
         self.db.set_daily_stress(heute_str, int(self.stress_slider.value))
-        self.update_expected_and_form()
         self.update()
 
     def checkbox_changed(self, e):

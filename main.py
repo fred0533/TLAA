@@ -4,6 +4,7 @@ from backend.database import DatabaseManager
 from frontend.dashboard import Dashboard
 from frontend.calendar_view import CalendarView
 from frontend.settings_view import SettingsView
+from frontend.dataview import Dataview
 
 def main(page: ft.Page):
     page.title = "Think Like an Athlete"
@@ -24,6 +25,7 @@ def main(page: ft.Page):
     dashboard_view = Dashboard(db)
     calendar_view = CalendarView(db, on_select_date=handle_date_selection)
     settings_view = SettingsView(db, on_saved=handle_settings_saved)
+    data_view = Dataview(db)
 
     calendar_view.visible = False
     settings_view.visible = False
@@ -57,9 +59,19 @@ def main(page: ft.Page):
         settings_view.lade_werte()  # Aktuelle Werte frisch aus der DB nachladen
         page.update()
 
+    def show_data(e):
+        dashboard_view.visible = False
+        calendar_view.visible = False
+        settings_view.visible = False
+        data_view.visible = True
+        btn_dashboard.disabled = False
+        btn_calendar.disabled = False
+        page.update()
+
     # Navigation Buttons (ElevatedButton für moderne Flet-Versionen)
     btn_dashboard = ft.ElevatedButton("Roster & Dashboard", on_click=show_dashboard, disabled=True)
     btn_calendar = ft.ElevatedButton("Historie & Kalender", on_click=show_calendar, disabled=False)
+    btn_data = ft.ElevatedButton("Daten", on_click=show_data, disabled=False)
     btn_settings = ft.IconButton(icon=ft.Icons.SETTINGS, tooltip="Einstellungen", on_click=show_settings)
 
     # Header: Navigation mittig, Zahnrad oben rechts.
@@ -68,7 +80,7 @@ def main(page: ft.Page):
     header = ft.Row(
         controls=[
             ft.Container(width=48),
-            ft.Row([btn_dashboard, btn_calendar], alignment=ft.MainAxisAlignment.CENTER, expand=True),
+            ft.Row([btn_dashboard, btn_calendar, btn_data], alignment=ft.MainAxisAlignment.CENTER, expand=True),
             btn_settings,
         ]
     )
@@ -80,6 +92,7 @@ def main(page: ft.Page):
         dashboard_view,
         calendar_view,
         settings_view,
+        data_view
     )
 
 if __name__ == "__main__":
