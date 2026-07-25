@@ -65,3 +65,5 @@ class Dataview(ft.Column):
             self.consistency_display.value = (
                 f"Konsistenz-Score: {label} (Variationskoeffizient {cv:.2f}, σ={std:.1f} über {n} Tage)"
             )
+
+        self.update()

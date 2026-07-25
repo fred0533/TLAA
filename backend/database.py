@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import json
 import statistics
 from datetime import date, timedelta
+from pathlib import Path 
 
 @dataclass
 class Task:
@@ -12,9 +13,38 @@ class Task:
     interval: str
     task_type: str
 
+import os
+import sqlite3
+from pathlib import Path
+
 class DatabaseManager:
-    def __init__(self, db_name="athlete_tasks_v2.db"):
-        self.conn = sqlite3.connect(db_name, check_same_thread=False)
+    def __init__(self):
+        # 1. Versuch: Der normale Weg für Windows / Desktop
+        try:
+            user_dir = Path.home() / ".tlaa_app"
+            user_dir.mkdir(parents=True, exist_ok=True)
+            db_path = user_dir / "athlete_tasks_v2.db"
+            
+        except PermissionError:
+            # 2. Versuch: Der Fallback für Android
+            # Wenn Path.home() den Zugriff verweigert, berechnen wir den echten Sandbox-Pfad.
+            
+            # Holt den absoluten Pfad dieser Code-Datei auf dem Handy
+            base_dir = os.path.dirname(os.path.abspath(__file__)).replace("\\", "/")
+            
+            # Prüfen, ob wir in der Flet/Android-Struktur sind
+            if "files/app" in base_dir:
+                # Wir schneiden den Pfad ab "/files/app" ab und legen die DB direkt in "/files".
+                # So bleibt die Datenbank erhalten, auch wenn die App geupdatet wird!
+                safe_dir = base_dir.split("files/app")[0] + "files"
+                db_path = os.path.join(safe_dir, "athlete_tasks_v2.db")
+            else:
+                # Letzter Notfall-Ausweg
+                db_path = "athlete_tasks_v2.db"
+
+        # Verbindung herstellen
+        self.conn = sqlite3.connect(db_path, check_same_thread=False)
+        self.conn.row_factory = sqlite3.Row
         self.cursor = self.conn.cursor()
         self.create_tables()
 

@@ -29,6 +29,7 @@ def main(page: ft.Page):
 
     calendar_view.visible = False
     settings_view.visible = False
+    data_view.visible = False
 
     def show_dashboard(e, reset_to_today=True):
         if reset_to_today:
@@ -38,6 +39,7 @@ def main(page: ft.Page):
         dashboard_view.visible = True
         calendar_view.visible = False
         settings_view.visible = False
+        data_view.visible = False
         btn_dashboard.disabled = True
         btn_calendar.disabled = False
         page.update()
@@ -46,6 +48,7 @@ def main(page: ft.Page):
         dashboard_view.visible = False
         calendar_view.visible = True
         settings_view.visible = False
+        data_view.visible = False
         btn_dashboard.disabled = False
         btn_calendar.disabled = True
         page.update()
@@ -66,6 +69,10 @@ def main(page: ft.Page):
         data_view.visible = True
         btn_dashboard.disabled = False
         btn_calendar.disabled = False
+        
+        # Diese Zeile ist neu und zwingend notwendig:
+        data_view.update_expected_and_form() 
+        
         page.update()
 
     # Navigation Buttons (ElevatedButton für moderne Flet-Versionen)

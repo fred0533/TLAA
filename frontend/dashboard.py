@@ -83,7 +83,8 @@ class Dashboard(ft.Column):
                     expand=True
                 )
             ],
-            vertical_alignment=ft.CrossAxisAlignment.START
+            vertical_alignment=ft.CrossAxisAlignment.START,
+            expand=True
         )
 
         self.controls = [
