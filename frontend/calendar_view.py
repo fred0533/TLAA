@@ -27,9 +27,9 @@ class CalendarView(ft.Column):
         self.controls = [
             ft.Row(
                 [
-                    ft.IconButton(icon="chevron_left", on_click=self.prev_month),
+                    ft.IconButton(icon=ft.Icons.CHEVRON_LEFT, on_click=self.prev_month),
                     self.header_text,
-                    ft.IconButton(icon="chevron_right", on_click=self.next_month),
+                    ft.IconButton(icon=ft.Icons.CHEVRON_RIGHT, on_click=self.next_month),
                 ],
                 alignment=ft.MainAxisAlignment.CENTER
             ),

@@ -5,12 +5,7 @@ class Task:
         self.base_score = base_score
         self.interval = interval
         self.task_type = task_type
-
+        self.is_completed = False  # Default, damit calculate_base_score() nicht crasht
 
     def mark_as_done(self):
         self.is_completed = True
-
-
-
-
-
